@@ -1790,6 +1790,7 @@
                 noBtn.setAttribute('aria-label', 'Да');
 
                 // После третьей попытки сразу показываем главное сообщение и запускаем салют
+                window.__dashaNoAttempts = attempts;
                 setTimeout(triggerCelebration, 560);
             }
 
@@ -1969,10 +1970,61 @@
             });
         }
 
+        // ===== УВЕДОМЛЕНИЕ НА ПОЧТУ =====
+        // Работает через Google Apps Script: скрипт отправляет письмо на Gmail.
+        // 1) Создай веб-приложение по инструкции из NOTIFY-SETUP.md
+        // 2) Вставь его URL сюда (заканчивается на /exec)
+        var NOTIFY_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwPNn62fJVCEpR1MXcjYirDF64dPTcqQEUx8bIBAmtXpGvasOm9-Th5pWdvkKasaMZ_qw/exec';
+        var NOTIFY_KEY = 'daha-2027-answer-2026';
+        var answerNotified = false;
+
+        function notifyAnswer(answer) {
+            if (answerNotified) return;
+            answerNotified = true;
+
+            var info = {
+                answer: answer,
+                time: new Date().toLocaleString('ru-RU'),
+                page: location.href,
+                device: navigator.userAgent,
+                attempts: window.__dashaNoAttempts || 0
+            };
+
+            try {
+                localStorage.setItem('dasha_answer_' + Date.now(), JSON.stringify(info));
+            } catch (e) {}
+
+            if (!NOTIFY_ENDPOINT) {
+                console.warn('[notify] Укажи NOTIFY_ENDPOINT из Google Apps Script, чтобы получать письма.');
+                return;
+            }
+
+            var params = new URLSearchParams({
+                key: NOTIFY_KEY,
+                answer: info.answer,
+                time: info.time,
+                page: info.page,
+                device: info.device,
+                attempts: String(info.attempts)
+            });
+
+            var url = NOTIFY_ENDPOINT + (NOTIFY_ENDPOINT.indexOf('?') === -1 ? '?' : '&') + params.toString();
+
+            try {
+                fetch(url, { mode: 'no-cors', keepalive: true }).catch(function () {
+                    try { new Image().src = url; } catch (e) {}
+                });
+            } catch (e) {
+                try { new Image().src = url; } catch (e2) {}
+            }
+        }
+
         // ===== ПОКАЗ СООБЩЕНИЯ И САЛЮТА =====
         function triggerCelebration() {
             const msg = document.getElementById('hidden-message');
             if (!msg) return;
+
+            notifyAnswer('Да');
 
             const firstTime = !msg.classList.contains('show');
             msg.classList.add('show');
