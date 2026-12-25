@@ -2623,7 +2623,7 @@
             const TOTAL_DIGITS = digits.length;
             const PAUSE_MS = 1600;          // пауза после третьей цифры
             const EMIT_DUR = 7.2;           // сколько длится поток стульев справа
-            const HARD_LIMIT = EMIT_DUR + 3.2;
+            const HARD_LIMIT = EMIT_DUR + 10.0;  // аварийная страховка (обычно подпись ждёт полного заполнения)
             const GRAVITY = 1500;
             const CHAIR_RATIO = 0.588;      // ширина/высота спрайта стула
             const FULL_EXTRA = 10;          // насколько куча должна подняться выше верха экрана
@@ -2663,6 +2663,7 @@
             let totalChairs = 700;
             let emitted = 0;
             let emitAcc = 0;
+            let emitT = 0;
 
             let chairs = [[], [], []];
             let dragged = null;
@@ -2970,18 +2971,19 @@
                 let amp;
                 let rot;
                 if (reduceMotion) {
-                    amp = 1.4;
-                    rot = 0.05;
+                    amp = 0.6;
+                    rot = 0.02;
                 } else {
                     const ramp = clamp((t - 0.1) / 4.4, 0, 1);
                     const eased = ramp * ramp * (3 - 2 * ramp);
-                    amp = 1.4 + eased * 10.5;
-                    rot = eased * 0.32;
-                    if (fullAt !== null && t > fullAt) { amp *= 0.72; rot *= 0.72; }
+                    // лёгкая дрожь, а не «лаг»: амплитуда до ~3 px, поворот почти незаметный
+                    amp = 0.5 + eased * 2.4;
+                    rot = eased * 0.055;
+                    if (fullAt !== null && t > fullAt) { amp *= 0.7; rot *= 0.7; }
                     if (captionAt && t - captionAt < 0.55) {
                         const kick = 1 - (t - captionAt) / 0.55;
-                        amp += kick * 9;
-                        rot += kick * 0.22;
+                        amp += kick * 1.8;
+                        rot += kick * 0.04;
                     }
                 }
                 const sx = amp * (Math.sin(t * 46.1) * 0.58 + (Math.random() * 2 - 1) * 0.58);
@@ -3004,11 +3006,16 @@
                 lastTime = now;
                 const t = (now - startTime) / 1000;
 
-                if (!fullAt && emitted < totalChairs && t < EMIT_DUR + 1.8 && !isFull()) {
+                // Поток идёт, пока все колонки не забронированы под заполнение
+                // (spawnChair сам вернёт false, когда бронировать больше некуда).
+                // Без отсечки по «настенным» секундам: на медленном устройстве
+                // физика идёт медленнее (dt ограничен), и поток не обрывается на половине.
+                if (!fullAt && emitted < totalChairs && !isFull()) {
+                    emitT += dt;
                     emitAcc += (totalChairs / EMIT_DUR) * dt;
                     while (emitAcc >= 1 && emitted < totalChairs) {
                         emitAcc -= 1;
-                        if (!spawnChair(t, clamp(t / EMIT_DUR, 0, 1))) { emitAcc = 0; break; }
+                        if (!spawnChair(t, clamp(emitT / EMIT_DUR, 0, 1))) { emitAcc = 0; break; }
                         emitted++;
                     }
                 }
@@ -3173,6 +3180,7 @@
 
                 emitted = 0;
                 emitAcc = 0;
+                emitT = 0;
                 fullAt = null;
                 chairs = [[], [], []];
                 dragged = null;
