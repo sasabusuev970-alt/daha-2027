@@ -664,6 +664,13 @@
         }
         .track-card:nth-child(1) { transform: rotate(-1.1deg); }
         .track-card:nth-child(2) { transform: rotate(1deg); }
+        .track-card:nth-child(3) {
+            grid-column: 1 / -1;
+            justify-self: center;
+            width: 100%;
+            max-width: 360px;
+            transform: rotate(-0.9deg);
+        }
         .track-card::before {
             content: '';
             position: absolute;
@@ -681,6 +688,10 @@
         .track-card:nth-child(2)::before {
             background: repeating-linear-gradient(-45deg, rgba(58, 124, 100, 0.55) 0 6px, rgba(118, 172, 150, 0.4) 6px 12px);
             transform: rotate(3deg);
+        }
+        .track-card:nth-child(3)::before {
+            background: repeating-linear-gradient(45deg, rgba(178, 84, 66, 0.55) 0 6px, rgba(214, 128, 100, 0.4) 6px 12px);
+            transform: rotate(-2.5deg);
         }
         .album-cover {
             padding: 7px;
@@ -1410,6 +1421,7 @@
             .player-container { grid-template-columns: 1fr; max-width: 360px; gap: 30px; }
             .track-card:nth-child(1) { transform: rotate(-0.6deg); }
             .track-card:nth-child(2) { transform: rotate(0.6deg); }
+            .track-card:nth-child(3) { transform: rotate(-0.6deg); }
             .wishes-list { transform: rotate(-0.3deg); }
         }
         @media (max-width: 620px) {
@@ -1724,8 +1736,46 @@
                     </div>
 
                 </div>
+
+                <!-- Трек 3: «Лирика» -->
+                <div class="track-card">
+                    <div class="album-cover">
+                        <img src="music/cover3.jpg" alt="Обложка трека «Лирика»" loading="lazy" onerror="this.onerror=null; this.style.display='none';">
+                    </div>
+                    <div class="track-info">
+                        <div class="track-title">Лирика</div>
+                    </div>
+                    <div class="audio-wrap">
+                        <div class="player" role="group" aria-label="Плеер: Лирика">
+                            <button class="player-toggle" type="button" aria-label="Воспроизвести трек «Лирика»">
+                                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.4v13.2L19.3 12z" fill="currentColor"/></svg>
+                                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.4" y="4.8" width="4.2" height="14.4" rx="1.1" fill="currentColor"/><rect x="13.4" y="4.8" width="4.2" height="14.4" rx="1.1" fill="currentColor"/></svg>
+                            </button>
+                            <div class="player-body">
+                                <div class="player-top">
+                                    <span class="player-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                                    <span class="player-state">нажми и слушай</span>
+                                    <button class="player-mute" type="button" aria-label="Выключить звук" aria-pressed="false">
+                                        <svg class="icon-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.3L12 5.3v13.4l-4.7-3.9H4z" fill="currentColor"/><path d="M15.2 8.5a5 5 0 0 1 0 7M17.6 6.1a8.5 8.5 0 0 1 0 11.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                                        <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.3L12 5.3v13.4L7.3 14.8H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                                    </button>
+                                </div>
+                                <div class="player-progress">
+                                    <span class="player-time player-time-current">0:00</span>
+                                    <input class="player-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Перемотка трека «Лирика»">
+                                    <span class="player-time player-time-total">1:47</span>
+                                </div>
+                            </div>
+                            <audio class="audio-player" preload="metadata" data-duration="107.3" data-title="Лирика">
+                                <source src="music/track3.mp3" type="audio/mpeg">
+                                Ваш браузер не поддерживает аудиоплеер.
+                            </audio>
+                        </div>
+                    </div>
+
+                </div>
             </div>
-            <p class="music-note fade-in" style="--d: .18s">эти две песни теперь всегда про тебя</p>
+            <p class="music-note fade-in" style="--d: .18s">эти песни теперь всегда про тебя</p>
         </div>
     </section>
 
